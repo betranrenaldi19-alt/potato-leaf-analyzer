@@ -1,0 +1,5 @@
+flask
+Pillow
+numpy
+tflite-runtime
+gunicorn

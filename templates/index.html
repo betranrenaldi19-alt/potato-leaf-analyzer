@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Daun Kentang AI - Sistem deteksi penyakit daun kentang berbasis deep learning menggunakan MobileNetV2 dan TensorFlow. Identifikasi Early Blight, Late Blight, dan daun sehat secara akurat.">
+    <meta name="keywords" content="potato leaf disease, deteksi penyakit daun kentang, deep learning, MobileNetV2, TensorFlow, AI agriculture">
+    <meta name="author" content="Daun Kentang AI">
+    <meta name="theme-color" content="#F4F7F6">
+    <title>Daun Kentang AI - Sistem Deteksi Penyakit Daun Kentang</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js 4.x -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- LOGIN OVERLAY -->
+    <div class="login-overlay d-none" id="loginOverlay">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="/static/img/logo.svg" alt="Daun Kentang AI Logo" class="login-logo">
+                <h2>Daun Kentang AI</h2>
+                <p>Sistem Deteksi Penyakit Daun Kentang</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginUsername"><i data-lucide="user"></i> Username</label>
+                    <input type="text" id="loginUsername" placeholder="Masukkan username" required autocomplete="username">
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label for="loginPassword"><i data-lucide="lock"></i> Password</label>
+                    <div class="password-input-container">
+                        <input type="password" id="loginPassword" placeholder="Masukkan password" required autocomplete="current-password">
+                        <button type="button" class="btn-toggle-password" id="togglePasswordBtn" title="Tampilkan Password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" style="margin-top:24px;">
+                    <i data-lucide="log-in"></i> Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container d-none" id="appContainer">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="/static/img/logo.svg" alt="Daun Kentang AI Logo" class="sidebar-logo">
+                <div class="sidebar-brand">
+                    <h2>Daun Kentang AI</h2>
+                    <p>Deteksi Penyakit Daun Kentang</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#analysis" class="nav-item" data-page="analysis">
+                    <i data-lucide="scan-search"></i>
+                    <span>Analisis</span>
+                </a>
+                <a href="#history" class="nav-item" data-page="history">
+                    <i data-lucide="history"></i>
+                    <span>Riwayat</span>
+                </a>
+                <a href="#statistics" class="nav-item" data-page="statistics">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Statistik</span>
+                </a>
+                <a href="#dataset" class="nav-item" data-page="dataset">
+                    <i data-lucide="database"></i>
+                    <span>Dataset</span>
+                </a>
+                <a href="#settings" class="nav-item" data-page="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-content">
+                    <p class="footer-label">Sistem Identifikasi Berbasis Deep Learning</p>
+                    <p class="footer-tech">MobileNetV2 • TensorFlow • Flask</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-date" id="headerDate">
+                        <i data-lucide="calendar"></i>
+                        <div>
+                            <span class="date-main"></span>
+                            <span class="date-sub"></span>
+                        </div>
+                    </div>
+                    <div class="header-user">
+                        <div class="user-avatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">Admin</span>
+                            <span class="user-role">Administrator</span>
+                        </div>
+                    </div>
+                    <button class="btn-logout" id="btnLogout">
+                        <i data-lucide="log-out"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT CONTAINER -->
+            <div class="page-content" id="pageContent">
+                <!-- Pages will be dynamically loaded here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="modal-close" id="modalClose">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Menganalisis gambar...</p>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/analysis.js"></script>
+    <script src="/static/js/history.js"></script>
+    <script src="/static/js/statistics.js"></script>
+    <script src="/static/js/dataset.js"></script>
+    <script src="/static/js/settings.js"></script>
+</body>
+</html>
